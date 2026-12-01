@@ -47,11 +47,19 @@ def sample(path):
     return open(os.path.join(ROOT, "samples", path), "rb").read()
 
 
-akshata, avani, aahana, admin = (sign_in(f"{n}@neurova.demo") for n in ("akshata", "avani", "aahana", "admin"))
+akshata, avani, aahana, admin = (
+    sign_in(email)
+    for email in (
+        "jane@neurova.dema",
+        "avani@neurova.demo",
+        "john@neurova.demo",
+        "admin@neurova.demo",
+    )
+)
 
 # ---------------------------------------------------------------- accounts
 check("demo accounts can sign in", all(isinstance(h, dict) for h in (akshata, avani, aahana, admin)))
-check("wrong password is refused", sign_in("akshata@neurova.demo", "wrong-password-1") == 401)
+check("wrong password is refused", sign_in("jane@neurova.dema", "wrong-password-1") == 401)
 check("unknown email is refused the same way", sign_in("nobody@neurova.demo", "wrong-password-1") == 401)
 check("no token means no access", web.get("/api/studies").status_code == 401)
 check("a tampered token is refused", web.get("/api/me", headers={"Authorization": akshata["Authorization"][:-3] + "abc"}).status_code == 401)
@@ -72,7 +80,7 @@ check("another patient gets 'not found'", web.get(f"/api/studies/{study_id}", he
 check("another patient cannot delete it", web.delete(f"/api/studies/{study_id}", headers=avani).status_code == 404)
 check("an admin cannot open results", web.get(f"/api/studies/{study_id}", headers=admin).status_code == 403)
 shared = [p["name"] for p in web.get("/api/patients", headers=aahana).json()]
-check("the clinician sees the patients who share, and only them", "Akshata Nagaraj" in shared and "Avani Kurup" not in shared and len(shared) == 4)
+check("the clinician sees the patients who share, and only them", "Jane Doe" in shared and "Avani Kurup" not in shared and len(shared) == 1)
 check("the clinician can open that patient's result", web.get(f"/api/studies/{study_id}", headers=aahana).status_code == 200)
 akshata_id = web.get("/api/me", headers=akshata).json()["id"]
 check("the clinician can list that patient's results", len(web.get(f"/api/studies?patient_id={akshata_id}", headers=aahana).json()["studies"]) == 2)
@@ -161,7 +169,7 @@ check("a patient cannot review", web.post(f"/api/studies/{study_id}/review", hea
 check("a review must be agree or disagree", web.post(f"/api/studies/{study_id}/review", headers=aahana, json={"verdict": "maybe"}).status_code == 422)
 web.post(f"/api/studies/{study_id}/review", headers=aahana, json={"verdict": "agree", "note": "Looks right."})
 seen = web.get(f"/api/studies/{study_id}", headers=akshata).json()["review"]
-check("the patient sees the clinician's review", seen["verdict"] == "agree" and seen["by"] == "Dr. Aahana Sharma" and seen["note"] == "Looks right.")
+check("the patient sees the clinician's review", seen["verdict"] == "agree" and seen["by"] == "Dr. John Doe" and seen["note"] == "Looks right.")
 check("a clinician cannot delete a patient's result", web.delete(f"/api/studies/{study_id}", headers=aahana).status_code == 403)
 last = web.get("/api/studies", headers=avani).json()["studies"][0]["id"]
 check("a patient can delete their own result", web.delete(f"/api/studies/{last}", headers=avani).status_code == 200
@@ -238,7 +246,7 @@ check("the admin cannot disable their own account", edit(admin_id, {"active": Fa
 aahana_id = web.get("/api/me", headers=aahana).json()["id"]
 edit(aahana_id, {"active": False})
 check("a disabled clinician is not offered on the sharing page", all(c["id"] != aahana_id for c in web.get("/api/clinicians", headers=akshata).json()))
-check("a disabled demo account is not offered on the sign-in page", "aahana@neurova.demo" not in [a["email"] for a in web.get("/api/demo").json()["accounts"]])
+check("a disabled demo account is not offered on the sign-in page", "john@neurova.demo" not in [a["email"] for a in web.get("/api/demo").json()["accounts"]])
 edit(aahana_id, {"active": True})
 edit(avani_id, {"active": True})
 check("an enabled account can sign in again", isinstance(sign_in("avani@neurova.demo", "Fresh-pass-2026"), dict))

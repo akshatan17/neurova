@@ -96,7 +96,10 @@ def me(user: User = Depends(current_user)):
 @app.get("/api/demo")
 def demo_accounts(db=Depends(get_db)):
     """The made-up accounts shown on the sign-in page."""
-    users = db.query(User).filter(User.email.like("%@neurova.demo"), User.active.is_(True)).order_by(User.id).all()
+    users = db.query(User).filter(
+        (User.email.like("%@neurova.demo") | User.email.like("%@neurova.dema")),
+        User.active.is_(True),
+    ).order_by(User.id).all()
     first_of_each_role = {u.role: u for u in reversed(users)}.values()      # one button per role is enough
     return {"password": DEMO_PASSWORD, "accounts": sorted((public(u) for u in first_of_each_role), key=lambda u: u["id"])}
 

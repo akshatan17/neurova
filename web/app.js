@@ -62,8 +62,15 @@ function showSignIn() {
   fetch("/api/demo").then((r) => r.json()).then((demo) => {
     if (!demo.accounts.length) return;
     $("demo").hidden = false;
-    $("demoButtons").innerHTML = demo.accounts.map((a) =>
-      `<button class="btn" data-email="${esc(a.email)}">${esc(a.name)} <span>${a.role}</span></button>`).join("");
+    $("demoButtons").innerHTML = demo.accounts.map((a) => {
+      const labels = {
+        patient: "Patient Jane Doe",
+        clinician: "Dr. John Doe",
+        admin: "Site Administrator",
+      };
+      const label = labels[a.role] || a.name;
+      return `<button class="btn" data-email="${esc(a.email)}">${esc(label)} <span>${a.role}</span></button>`;
+    }).join("");
     $("demoButtons").onclick = (e) => {
       const b = e.target.closest("button");
       if (b) enter("/login", { email: b.dataset.email, password: demo.password }, $("loginError"));

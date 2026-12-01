@@ -56,7 +56,7 @@ try:
         shot(page, "sign_in")
 
         # ---- patient
-        demo_login(page, "Akshata Nagaraj")
+        demo_login(page, "Jane Doe")
         page.wait_for_selector(".item")
         shot(page, "patient_results")
         page.click(".item:has-text('Glioma')")
@@ -90,13 +90,13 @@ try:
         page.click("#signOut")
 
         # ---- clinician
-        demo_login(page, "Dr. Aahana Sharma")
+        demo_login(page, "Dr. John Doe")
         page.wait_for_selector("section .item")                                   # the triage list is the clinician's home
         groups = page.locator("section h2").all_inner_texts()
         assert groups == ["Likely tumour", "Model unsure", "Routine"], groups
         shot(page, "clinician_triage")
         waiting = page.locator("section .item").count()
-        page.click("section .item:has-text('Akshata Nagaraj: Glioma')")
+        page.click("section .item:has-text('Jane Doe: Glioma')")
         page.wait_for_selector("#reviewForm")
         page.check("input[value=agree]")
         page.fill("#reviewNote", "Agree. Please book a contrast MRI and a neurosurgery appointment.")
@@ -104,7 +104,7 @@ try:
         page.click("#reviewForm button")
         page.wait_for_selector("section .item")                                   # back on the triage list, one fewer
         assert page.locator("section .item").count() == waiting - 1
-        assert page.locator("section .item:has-text('Akshata Nagaraj: Glioma')").count() == 0
+        assert page.locator("section .item:has-text('Jane Doe: Glioma')").count() == 0
         page.click("nav a:has-text('My patients')")
         page.wait_for_selector(".item")
         shot(page, "clinician_patients")
@@ -129,10 +129,10 @@ try:
 
         # ---- the patient now sees the clinician's note; and a phone-sized screen
         phone = browser.new_page(viewport={"width": 390, "height": 800})
-        demo_login(phone, "Akshata Nagaraj")
+        demo_login(phone, "Jane Doe")
         phone.click(".item:has-text('Glioma')")
         phone.wait_for_selector(".scans img")
-        assert "Dr. Aahana Sharma" in phone.inner_text("#view")
+        assert "Dr. John Doe" in phone.inner_text("#view")
         with phone.expect_download() as download:                                # the PDF report
             phone.click("#pdfBtn")
         pdf_path = os.path.join(SHOTS, "report.pdf")
